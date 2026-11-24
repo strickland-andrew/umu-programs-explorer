@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import os
 import pandas as pd
 import plotly.express as px
 from dash import Dash, Input, Output, dcc, html, dash_table
@@ -342,4 +343,8 @@ def update_dashboard(degree, sector, x_metric, y_metric, size_metric, click_data
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=8050)
+    app.run(
+        debug=False,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 8050))
+    )
