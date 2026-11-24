@@ -7,9 +7,9 @@ import ipywidgets as widgets
 from IPython.display import display, clear_output, HTML
 
 AXIS_OPTIONS = {
-    "Peer Schools": "SCHOOLS_OFFERING",
+    "# of Peer Schools Offering": "SCHOOLS_OFFERING",
     "Total Completions": "TOTAL_COMPLETIONS",
-    "Schools Offered Change": "SCHOOL_CHANGE",
+    "# of Schools Offered Change": "SCHOOL_CHANGE",
     "Completion Change": "COMPLETION_CHANGE",
     "Completion % Change": "COMPLETION_PERCENT_CHANGE",
     "Projected Employment (2025)": "PROJECTED_EMPLOYMENT_2025",
@@ -287,8 +287,7 @@ def display_program_explorer(final_candidates, school_programs):
         with table_output:
             clear_output(wait=True)
             display(HTML(
-                "<p><i>Click a point in the chart to see the schools "
-                "offering that program.</i></p>"
+                "<p><i>Select a point to view schools offering in table below.</i></p>"
             ))
 
     controls = widgets.VBox([

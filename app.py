@@ -6,6 +6,7 @@ import os
 import pandas as pd
 import plotly.express as px
 from dash import Dash, Input, Output, dcc, html, dash_table
+from dash.dash_table.Format import Format, Scheme, Symbol
 
 from umu_programs import load_analysis_data
 
@@ -15,9 +16,9 @@ DATA_DIR = BASE_DIR / "data"
 final_candidates, school_programs = load_analysis_data(data_dir=DATA_DIR)
 
 AXIS_OPTIONS = {
-    "Peer Schools": "SCHOOLS_OFFERING",
+    "# of Peer Schools Offering": "SCHOOLS_OFFERING",
     "Total Completions": "TOTAL_COMPLETIONS",
-    "Schools Offered Change": "SCHOOL_CHANGE",
+    "# of Schools Offered Change": "SCHOOL_CHANGE",
     "Completion Change": "COMPLETION_CHANGE",
     "Completion % Change": "COMPLETION_PERCENT_CHANGE",
     "Projected Employment (2025)": "PROJECTED_EMPLOYMENT_2025",
@@ -68,7 +69,7 @@ app.layout = html.Div(
         html.H1("UMU Programs Explorer"),
         html.P(
             "Explore peer-school program completions and projected workforce "
-            "metrics. Select a point to see the schools offering that program."
+            "metrics. Select a point to view the schools offering that program in the table below."
         ),
         html.Div(
             [
@@ -314,15 +315,51 @@ def update_dashboard(degree, sector, x_metric, y_metric, size_metric, click_data
                                 "State": r.STABBR,
                                 "Sector": r.SECTOR_NAME,
                                 "2025 Completions": int(r.COMPLETIONS),
+                                "2021 Completions": int(r.COMPLETIONS_2021),
+                                "Completions % Change": (
+                                    None
+                                    if pd.isna(r.COMPLETION_PERCENT_CHANGE)
+                                    else float(r.COMPLETION_PERCENT_CHANGE)
+                                ),
                             }
                             for r in rows.itertuples(index=False)
                         ],
                         columns=[
-                            {"name": c, "id": c}
-                            for c in [
-                                "School", "City", "State", "Sector",
-                                "2025 Completions"
-                            ]
+                            {"name": "School", "id": "School"},
+                            {"name": "City", "id": "City"},
+                            {"name": "State", "id": "State"},
+                            {"name": "Sector", "id": "Sector"},
+                            {"name": "2025 Completions", "id": "2025 Completions"},
+                            {"name": "2021 Completions", "id": "2021 Completions"},
+                            {
+                                "name": "Completions % Change",
+                                "id": "Completions % Change",
+                                "type": "numeric",
+                                "format": Format(
+                                    precision=2,
+                                    scheme=Scheme.fixed,
+                                    symbol=Symbol.yes,
+                                    symbol_suffix="%",
+                                ),
+                            },
+                        ],
+                        style_data_conditional=[
+                            {
+                                "if": {
+                                    "column_id": "Completions % Change",
+                                    "filter_query": "{Completions % Change} > 0",
+                                },
+                                "color": "green",
+                                "fontWeight": "bold",
+                            },
+                            {
+                                "if": {
+                                    "column_id": "Completions % Change",
+                                    "filter_query": "{Completions % Change} < 0",
+                                },
+                                "color": "red",
+                                "fontWeight": "bold",
+                            },
                         ],
                         page_size=20,
                         sort_action="native",

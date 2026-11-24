@@ -341,6 +341,33 @@ def load_analysis_data(data_dir="data", state="OH", umu_unitid=204185,
         as_index=False,
         dropna=False,
     ).agg(COMPLETIONS=("CTOTALT", "sum"))
+
+    # Add 2021 school-level completions
+    prior_school_programs = prior_completions.groupby(
+        ["CIPCODE", "AWLEVEL", "UNITID"],
+        as_index=False,
+    ).agg(COMPLETIONS_2021=("CTOTALT", "sum"))
+
+    school_programs = school_programs.merge(
+        prior_school_programs,
+        on=["CIPCODE", "AWLEVEL", "UNITID"],
+        how="left",
+    )
+
+    school_programs["COMPLETIONS_2021"] = (
+        school_programs["COMPLETIONS_2021"].fillna(0)
+    )
+
+    prior_baseline = school_programs["COMPLETIONS_2021"].where(
+        school_programs["COMPLETIONS_2021"] > 0
+    )
+
+    school_programs["COMPLETION_PERCENT_CHANGE"] = (
+        (school_programs["COMPLETIONS"] - school_programs["COMPLETIONS_2021"])
+        / prior_baseline
+        * 100
+    )
+
     school_programs = school_programs.merge(
         cip_titles, on="CIPCODE", how="left"
     )
